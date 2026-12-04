@@ -1,0 +1,13 @@
+# Sends vLLM to the L4 spot pool; the pending pod triggers the 0 -> 1 scale-up.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: vllm
+  namespace: llm
+spec:
+  template:
+    spec:
+      nodeSelector:
+        cloud.google.com/gke-accelerator: nvidia-l4
+        cloud.google.com/gke-spot: "true"
+      terminationGracePeriodSeconds: 25
