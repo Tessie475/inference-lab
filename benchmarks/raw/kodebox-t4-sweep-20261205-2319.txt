@@ -1,0 +1,24 @@
+Maximum request concurrency: 1
+Output token throughput (tok/s): 65.17
+Median TTFT (ms): 43.94
+Mean TPOT (ms): 15.23
+Maximum request concurrency: 4
+Output token throughput (tok/s): 231.42
+Median TTFT (ms): 96.61
+Mean TPOT (ms): 16.94
+Maximum request concurrency: 8
+Output token throughput (tok/s): 393.92
+Median TTFT (ms): 287.88
+Mean TPOT (ms): 19.06
+Maximum request concurrency: 16
+Output token throughput (tok/s): 607.51
+Median TTFT (ms): 374.53
+Mean TPOT (ms): 24.03
+Maximum request concurrency: 32
+Output token throughput (tok/s): 794.26
+Median TTFT (ms): 695.90
+Mean TPOT (ms): 36.67
+Maximum request concurrency: 64
+Output token throughput (tok/s): 1019.78
+Median TTFT (ms): 1092.96
+Mean TPOT (ms): 56.94
