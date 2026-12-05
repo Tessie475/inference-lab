@@ -10,6 +10,13 @@ resource "google_container_cluster" "lab" {
   initial_node_count       = 1
   deletion_protection      = false
 
+  # The temporary default pool; small disk to stay under the playground's 50 GB limit.
+  node_config {
+    machine_type = "e2-medium"
+    disk_type    = "pd-standard"
+    disk_size_gb = 30
+  }
+
   release_channel {
     channel = "REGULAR"
   }
@@ -38,7 +45,7 @@ resource "google_container_node_pool" "cpu" {
   node_config {
     machine_type = var.cpu_machine_type
     disk_type    = "pd-standard"
-    disk_size_gb = 50
+    disk_size_gb = 40
     oauth_scopes = ["https://www.googleapis.com/auth/cloud-platform"]
 
     workload_metadata_config {
