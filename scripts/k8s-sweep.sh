@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 # Concurrency sweep on Kubernetes: 1 to 64 users, 4 prompts per user (at least 20).
-# Warm up first with ./k8s-bench.sh 1 20. Results go to benchmarks/raw/.
+# Warm up first with ./k8s-bench.sh 1 20. Results go to benchmarks/raw/; NAME labels the file.
 set -euo pipefail
 here=$(cd "$(dirname "$0")" && pwd)
-out="$here/../benchmarks/raw/gke-sweep-$(date +%Y%m%d-%H%M).txt"
+out="$here/../benchmarks/raw/${NAME:-k8s}-sweep-$(date +%Y%m%d-%H%M).txt"
 
 for c in 1 4 8 16 32 64; do
   n=$(( c * 4 > 20 ? c * 4 : 20 ))
