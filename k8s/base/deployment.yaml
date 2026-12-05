@@ -17,6 +17,8 @@ spec:
       labels:
         app: vllm
     spec:
+      # Without this, Kubernetes injects VLLM_PORT etc. for the "vllm" Service, and vLLM reads VLLM_* as its own settings.
+      enableServiceLinks: false
       tolerations:
         - key: nvidia.com/gpu
           operator: Exists
