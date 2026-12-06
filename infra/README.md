@@ -2,7 +2,7 @@
 
 I took the vLLM setup from my T4 run and moved it onto Kubernetes. I wrote Terraform that builds a GKE cluster with a GPU that costs nothing while idle, and Kubernetes manifests that serve the model through vLLM. One `terraform apply` builds it, one `kubectl apply` serves the model, and one `terraform destroy` removes all of it.
 
-**Status:** the Terraform and manifests are written and pass `terraform validate`. I haven't run them on a GPU yet; the results table below fills in when I do.
+**Status:** I've run the Kubernetes manifests on k3s on an NVIDIA T4, the same GPU as my Docker run, so the two compare directly. The Terraform passes `terraform validate`; I haven't run it on GKE with an L4 yet, so that column is still empty.
 
 ```
 VPC (10.10.0.0/20, pods 10.20.0.0/16, services 10.30.0.0/20)
@@ -49,12 +49,18 @@ terraform destroy
 
 ## Results
 
-| | T4, docker | L4, GKE |
-|---|---|---|
-| Throughput at 1 user (tok/s) | 65 | |
-| Throughput at 64 users (tok/s) | 1,013 | |
-| Knee (users) | about 32 | |
-| Median TTFT at 1 user | 43 ms | |
-| KV capacity, 4,096-token requests | 85 | |
-| `apply` to endpoint ready | n/a | |
-| Cost of one 3-hour session | n/a | |
+| | T4, Docker | T4, k3s | L4, GKE |
+|---|---|---|---|
+| Throughput at 1 user (tok/s) | 65 | 65 | |
+| Throughput at 64 users (tok/s) | 1,013 | 1,020 | |
+| Median TTFT at 1 user | 43 ms | 44 ms | |
+| Users at once with first token under 500 ms | about 30 | about 20 | |
+| KV capacity, 4,096-token requests | 85 | 82 (vLLM at 90% of GPU memory) | |
+| `apply` to endpoint ready | n/a | 2 min 13 s with the image cached, plus 3 min 15 s to pull it | |
+| Cost of one session | n/a | free (KodeKloud KodeBox) | |
+
+Full sweep: `benchmarks/raw/kodebox-t4-sweep-20261205-2319.txt`.
+
+- **What Kubernetes cost.** Same GPU, same model, so the gap between the first two columns is Kubernetes itself. At 1, 4 and 64 users there was none. From 8 to 32 users I got 4 to 11% less throughput and slower first tokens. I ran each level once, so I'll rerun before I call that real.
+- **The first pod was evicted for disk pressure.** The vLLM image is 10 GB, and storing it pushed the node under its free-disk threshold. Kubernetes evicted the pod and tainted the node. A serving node needs two to three times the image size free while it pulls, which is why my L4 pool has a 100 GB disk.
+- **Then it crash-looped, because of the Service name.** I named the Service `vllm`, so Kubernetes injected `VLLM_PORT=tcp://10.43.93.146:8000` into the pod, and vLLM reads every `VLLM_*` variable as its own setting. I turned the injected variables off with `enableServiceLinks: false`.

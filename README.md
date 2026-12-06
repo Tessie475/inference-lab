@@ -46,7 +46,7 @@ Versions: vLLM 0.34.0 (`vllm/vllm-openai:v0.34.0`), NVIDIA driver 580.178.04, CU
 
 ## What I'm building next
 
-- In progress: vLLM on GKE. I wrote Terraform for a cluster with an L4 spot pool that scales from 0 ([infra/](infra/README.md)).
+- In progress: vLLM on Kubernetes ([infra/](infra/README.md)). I've run it on k3s on the T4 and matched my Docker numbers at 1 and 64 users. Next is GKE, with Terraform I wrote for an L4 spot pool that scales from 0.
 - KServe and scale to zero, with the cold start timed part by part.
 - Prefix caching on vs off.
 - llm-d: cache-aware routing across replicas, measured against plain round-robin.
